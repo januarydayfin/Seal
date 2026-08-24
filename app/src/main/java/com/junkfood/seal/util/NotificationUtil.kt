@@ -110,6 +110,7 @@ object NotificationUtil {
         title: String? = null,
         text: String? = null,
         intent: PendingIntent? = null,
+        shareIntent: PendingIntent? = null,
     ) {
         Log.d(TAG, "finishNotification: ")
         notificationManager.cancel(notificationId)
@@ -123,6 +124,9 @@ object NotificationUtil {
                 .setAutoCancel(true)
         title?.let { builder.setContentTitle(title) }
         intent?.let { builder.setContentIntent(intent) }
+        shareIntent?.let {
+            builder.addAction(R.drawable.outline_share_24, context.getString(R.string.share), it)
+        }
         notificationManager.notify(notificationId, builder.build())
     }
 

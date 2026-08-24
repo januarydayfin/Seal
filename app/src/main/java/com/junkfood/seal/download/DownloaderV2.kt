@@ -2,6 +2,7 @@ package com.junkfood.seal.download
 
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.util.Log
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.snapshotFlow
@@ -316,22 +317,33 @@ class DownloaderV2Impl(private val appContext: Context) : DownloaderV2, KoinComp
                                 if (pathList.isEmpty()) R.string.status_completed
                                 else R.string.download_finish_notification
                             )
-                        FileUtil.createIntentForOpeningFile(pathList.firstOrNull()).run {
-                            NotificationUtil.finishNotification(
-                                notificationId,
-                                title = viewState.title,
-                                text = text,
-                                intent =
-                                    if (this != null)
-                                        PendingIntent.getActivity(
-                                            appContext,
-                                            0,
-                                            this,
-                                            PendingIntent.FLAG_IMMUTABLE,
-                                        )
-                                    else null,
-                            )
-                        }
+                        val path = pathList.firstOrNull()
+                        NotificationUtil.finishNotification(
+                            notificationId,
+                            title = viewState.title,
+                            text = text,
+                            intent =
+                                FileUtil.createIntentForOpeningFile(path)?.let {
+                                    PendingIntent.getActivity(
+                                        appContext,
+                                        0,
+                                        it,
+                                        PendingIntent.FLAG_IMMUTABLE,
+                                    )
+                                },
+                            shareIntent =
+                                FileUtil.createIntentForSharingFile(path)?.let {
+                                    PendingIntent.getActivity(
+                                        appContext,
+                                        0,
+                                        Intent.createChooser(
+                                            it,
+                                            appContext.getString(R.string.share),
+                                        ),
+                                        PendingIntent.FLAG_IMMUTABLE,
+                                    )
+                                },
+                        )
                     }
                     .onFailure { throwable ->
                         if (throwable is YoutubeDL.CanceledException) {
